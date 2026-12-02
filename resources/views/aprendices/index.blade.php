@@ -7,9 +7,11 @@
 <h1>Listado de Aprendices</h1>
 
 <div class="toolbar">
-    <a class="button" href="{{ route('aprendices.create') }}">
-        + Nuevo aprendiz
-    </a>
+    @can('create', \App\Models\Aprendiz::class)
+        <a class="button" href="{{ route('aprendices.create') }}">
+            + Nuevo aprendiz
+        </a>
+    @endcan
 
     <form
         class="search-form"
@@ -26,7 +28,7 @@
         <button type="submit">Buscar</button>
 
         @if ($q !== '')
-            <a href="{{ route('aprendices.index') }}">
+            <a href="{{ route('aprendices.index') }}" class="btn-link-muted">
                 Limpiar
             </a>
         @endif
@@ -41,7 +43,9 @@
             <th>Documento</th>
             <th>Correo</th>
             <th>Ficha</th>
-            <th>Acciones</th>
+            @canany(['update', 'delete'], \App\Models\Aprendiz::class)
+                <th>Acciones</th>
+            @endcanany
         </tr>
     </thead>
 
@@ -53,30 +57,35 @@
                 <td>{{ $aprendiz->documento }}</td>
                 <td>{{ $aprendiz->correo }}</td>
                 <td>{{ $aprendiz->ficha_id ?? 'Sin ficha' }}</td>
-                <td class="actions">
-                    <a
-                        href="{{ route('aprendices.edit', $aprendiz) }}"
-                    >
-                        Editar
-                    </a>
 
-                    <form
-                        action="{{ route('aprendices.destroy', $aprendiz) }}"
-                        method="POST"
-                        onsubmit="return confirm('¿Eliminar este aprendiz?')"
-                    >
-                        @csrf
-                        @method('DELETE')
+                @canany(['update', 'delete'], $aprendiz)
+                    <td class="actions">
+                        @can('update', $aprendiz)
+                            <a href="{{ route('aprendices.edit', $aprendiz) }}" class="edit-button">
+                                Editar
+                            </a>
+                        @endcan
 
-                        <button type="submit" class="danger-button">
-                            Eliminar
-                        </button>
-                    </form>
-                </td>
+                        @can('delete', $aprendiz)
+                            <form
+                                action="{{ route('aprendices.destroy', $aprendiz) }}"
+                                method="POST"
+                                onsubmit="return confirm('¿Eliminar este aprendiz?')"
+                            >
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit" class="danger-button">
+                                    Eliminar
+                                </button>
+                            </form>
+                        @endcan
+                    </td>
+                @endcanany
             </tr>
         @empty
             <tr>
-                <td colspan="6">
+                <td colspan="{{ auth()->user()->canany(['update', 'delete'], \App\Models\Aprendiz::class) ? 6 : 5 }}">
                     No hay aprendices registrados.
                 </td>
             </tr>

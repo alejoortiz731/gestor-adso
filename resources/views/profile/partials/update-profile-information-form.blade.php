@@ -1,11 +1,10 @@
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Profile Information') }}
+    <header style="margin-bottom: 16px;">
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;">
+            Información del Perfil
         </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __("Update your account's profile information and email address.") }}
+        <p style="font-size: 0.9rem; color: #64748b; margin: 0;">
+            Actualiza el nombre y la dirección de correo electrónico de tu cuenta.
         </p>
     </header>
 
@@ -13,51 +12,63 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" style="display: grid; gap: 14px; max-width: 460px;">
         @csrf
         @method('patch')
 
         <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
+            <label for="name" style="display: block; font-weight: 600; font-size: 0.88rem; color: #334155; margin-bottom: 5px;">
+                Nombre
+            </label>
+            <input
+                id="name"
+                name="name"
+                type="text"
+                value="{{ old('name', $user->name) }}"
+                required
+                autofocus
+                autocomplete="name"
+                style="width: 100%;"
+            >
+            @foreach ($errors->get('name') as $message)
+                <p style="color: #dc2626; font-size: 0.84rem; margin: 4px 0 0 0;">{{ $message }}</p>
+            @endforeach
         </div>
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
+            <label for="email" style="display: block; font-weight: 600; font-size: 0.88rem; color: #334155; margin-bottom: 5px;">
+                Correo electrónico
+            </label>
+            <input
+                id="email"
+                name="email"
+                type="email"
+                value="{{ old('email', $user->email) }}"
+                required
+                autocomplete="username"
+                style="width: 100%;"
+            >
+            @foreach ($errors->get('email') as $message)
+                <p style="color: #dc2626; font-size: 0.84rem; margin: 4px 0 0 0;">{{ $message }}</p>
+            @endforeach
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div>
-                    <p class="text-sm mt-2 text-gray-800">
-                        {{ __('Your email address is unverified.') }}
-
-                        <button form="send-verification" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                            {{ __('Click here to re-send the verification email.') }}
-                        </button>
-                    </p>
-
-                    @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600">
-                            {{ __('A new verification link has been sent to your email address.') }}
-                        </p>
-                    @endif
+                <div style="margin-top: 8px; font-size: 0.86rem; color: #475569;">
+                    Tu dirección de correo no está verificada.
+                    <button form="send-verification" class="btn-link-muted" style="background: none !important; color: #2563eb !important; padding: 0;">
+                        Haz clic aquí para reenviar el correo de verificación.
+                    </button>
                 </div>
             @endif
         </div>
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px;">
+            <button type="submit">Guardar cambios</button>
 
             @if (session('status') === 'profile-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
+                <span style="color: #16a34a; font-weight: 600; font-size: 0.9rem;">
+                    ✓ Guardado correctamente.
+                </span>
             @endif
         </div>
     </form>
